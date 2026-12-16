@@ -1,0 +1,16 @@
+#& pnpm settings
+#? pnpm 11 reads its settings from here rather than from a "pnpm" field in
+#? package.json, which it now ignores outright. It also requires an explicit
+#? decision on every dependency that wants to run an install script, which is
+#? why both entries below are spelled out rather than left to a default.
+
+#? Neither dependency needs its install script, and refusing to run arbitrary
+#? post-install code is the right default for a repo whose whole point is
+#? reproducible output.
+allowBuilds:
+  #? Ships its platform binary as an optional dependency, so the postinstall is
+  #? only a check. The docs site builds correctly without it.
+  esbuild: false
+  #? Unused: docmd.config.js selects engine 'js'. Allowing it would download a
+  #? prebuilt native binary for no benefit.
+  '@docmd/engine-rust': false

@@ -1,0 +1,91 @@
+#& Docs site jobs
+#? Kept beside the project they build: package.json, docmd.config.js and the
+#? pnpm lockfile all live in this same directory. Include this file from the
+#? consuming repo's root .gitlab-ci.yml:
+#?
+#?     include:
+#?       - local: 'docs/docs-ci.yml'
+#?
+#? Two things must already exist in the consuming pipeline:
+#?
+#?   1. A `.manual` hidden job, which both jobs below pull in with `extends`. Any
+#?      included file may hold it, or the root - `extends` crosses an `include:`
+#?      boundary in either direction:
+#?
+#?          .manual:
+#?            when: manual
+#?            interruptible: true
+#?            allow_failure: false
+#?            needs: []
+#?
+#?   2. `stages:` must list both `analyse` and `deploy` (in that order, relative
+#?      to whatever else is in the list) - the two stage names the jobs below
+#?      declare.
+#?
+#! Miss either and GitLab rejects the whole pipeline at parse time.
+#?
+#? `extends` rather than `!reference [.manual, when]` on each key: a `!reference`
+#? written in an INCLUDED file cannot find its target, wherever that target lives,
+#? and fails the pipeline with "could not be found". The tag only resolves within
+#? one file, or from the root downwards - never from an include outwards. Anchors
+#? are worse still: they resolve per file and never cross at all, which is why
+#? .node_setup and .pnpm_cache below are usable only by the two jobs here.
+
+.node_setup: &node_setup
+  before_script:
+    - corepack enable || npm install -g pnpm@11.10.0
+    #? package.json and docmd.config.js live under docs/, so this leaves the
+    #? shell there; every docs job's script below runs relative to that.
+    - cd docs
+    - pnpm install --frozen-lockfile
+
+.pnpm_cache: &pnpm_cache
+  key:
+    files:
+      - docs/pnpm-lock.yaml
+  paths:
+    - docs/.pnpm-store/
+
+#! docmd's builder and its validator disagree about markdown links to assets.
+#? `/assets/x.svg` is the form the builder resolves correctly for every page
+#? depth, and the form validate calls broken because it resolves it against
+#? markdown/. The other form satisfies validate and produces a site whose
+#? images all 404 once it is served from a subdirectory, which is exactly how
+#? GitLab Pages serves most projects. docs/tools/checkdocs.mjs keeps validate
+#? for prose links, excuses that one class of false positive, and then checks
+#? every image against the built site under the real base path - which
+#? validate cannot do at all.
+docs:validate:
+  extends: .manual
+  <<: *node_setup
+  stage: analyse
+  image: node:24
+  cache: *pnpm_cache
+  script:
+    - pnpm run docs:build
+    - pnpm run docs:check
+
+#! The job must be named exactly `pages`.
+#? The published directory no longer has to be named `public` or sit at the
+#? repository root: GitLab 16.1+ takes it from `publish` below, and 17.10+
+#? adds that path to the job's artifacts automatically. The site's URL comes
+#? from CI_PAGES_URL, so the base path is never hard-coded.
+pages:
+  extends: .manual
+  <<: *node_setup
+  stage: deploy
+  image: node:24
+  cache: *pnpm_cache
+  script:
+    - pnpm run docs:build
+    - test -f public/index.html
+  publish: docs/public
+  #? Deployable from any branch. Pages itself is branch-agnostic: what publishes a
+  #? site is a job named `pages` with a `publish` path, not the branch it ran on.
+  #? Restricting it to the default branch would only stop you previewing the site
+  #? from a feature branch, which is exactly when you most want to look at it.
+  #! One deployment is live at a time, so the last branch to run this wins.
+  #? That is safe when the job is manual, but if two branches ever need to be
+  #? live at once, add `pages: path_prefix: $CI_COMMIT_BRANCH` to give each
+  #? branch its own URL path (GitLab 16.7+, and the number of parallel
+  #? deployments allowed depends on the tier).

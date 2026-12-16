@@ -1,0 +1,39 @@
+#& Validate - every pull request, and every release through release.yml.
+#
+#? The checks live in ci/scripts/validate_plugin.sh so a developer runs the exact same validation locally that CI runs.
+#? A push to a branch starts no run: run `sh ci/scripts/validate_plugin.sh` before opening the pull request.
+
+name: Validate
+
+on:
+  pull_request:                         # check a change before it lands
+  workflow_call:                        # release.yml runs the same checks on the tagged commit
+    inputs:
+      tag:
+        description: Release tag the manifest version must equal.
+        type: string                    # v1.2.3 or 1.2.3
+        default: ""                     # no tag outside a release
+
+permissions:
+  contents: read                        # read the repository, nothing else
+
+jobs:
+  validate:
+    #? The bundled Linux clang-format is a glibc binary, so the job needs a glibc runner.
+    runs-on: ubuntu-24.04               # pinned runner image, never ubuntu-latest
+    strategy:
+      matrix:
+        #? The hooks run under whatever Node a developer has installed, and the test runner has taken its arguments differently from line to line.
+        node: [22, 24, 26]              # the maintained Node lines
+    steps:
+      - uses: actions/checkout@v7       # the commit under test
+        with:
+          persist-credentials: false    # no step pushes, so no token stays in the clone
+      - uses: actions/setup-node@v7     # the hooks, the tools and the tests are Node scripts
+        with:
+          node-version: ${{ matrix.node }}    # one job per Node line
+      - name: Validate the plugin
+        run: ci/scripts/validate_plugin.sh "$RELEASE_TAG"    # manifests, scripts, tests, generated files, clang-format, tag vs version
+        env:
+          #? An expression reaches the shell through env, never inside the command line, so its value cannot be read as shell.
+          RELEASE_TAG: ${{ inputs.tag }}    # empty on a pull request

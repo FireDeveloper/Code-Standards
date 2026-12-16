@@ -1,0 +1,17 @@
+# Bundled clang-format binaries must be stored verbatim: text/EOL conversion (autocrlf) or a text diff corrupts the executables.
+bin/** binary
+*.exe binary
+
+# Keep plugin text files LF so hooks and scripts behave identically on every OS.
+*.js   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.sh   text eol=lf
+*.yml  text eol=lf
+.clang-format text eol=lf
+
+# Same, for the docs/ bundle.
+# *.mjs matters most: a CRLF-corrupted #!/usr/bin/env node shebang fails if the file is ever run directly.
+*.mjs  text eol=lf
+*.css  text eol=lf
+*.yaml text eol=lf

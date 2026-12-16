@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "code-standards",
+  "description": "Marketplace for the code-standards plugin: rules for how to write and document code, checked after each edit.",
+  "owner": {
+    "name": "Stefanos Tselepis"
+  },
+  "plugins": [
+    {
+      "name": "code-standards",
+      "description": "Always-on, language-agnostic rules for how to write and document code.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

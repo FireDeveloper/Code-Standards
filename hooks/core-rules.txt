@@ -1,0 +1,11 @@
+CODE STANDARDS (every project, every language; where a language comments with #, read # for //):
+- Match the existing file's style, naming and structure before applying any rule here.
+- Own-line prefixes: `//&` file region, `//-` step inside a function, `//^` a group of two or more `//-`, `//?` the non-obvious why, `//!` a one-line hazard. `//?` and `//!` are rare.
+- Every statement line ends with a plain `//` label that stands alone: what the line establishes, in the domain's words.
+- Deferred work is a `// TODO:`, `// BUG:` or `// TEST:` tag.
+- Comment wording: concrete and short, one sentence per line (wrap only at 160 columns), no filler, no count of what the repo contains.
+- Every function, type and file has a doc comment in the language's own format. Update it in the same edit as the code it describes, and put nothing between it and the declaration.
+- The project's formatter owns layout and runs after each edit; do not hand-align. Source is ASCII, and the em and en dash are not used anywhere, docs included.
+- Generated and vendored code is off-limits: in a Cube project edit only inside `USER CODE` blocks, and nothing under `Drivers/` or `Middlewares/`.
+- Git: do not stage, commit, push, stash or reset unless told in that instance, and then exactly once. No AI attribution in commit messages or PR bodies.
+Load the `code-standards` skill before writing or reviewing code. A lint reports what an edit broke.

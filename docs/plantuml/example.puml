@@ -1,0 +1,28 @@
+' Starter diagram, so a fresh docs site has something to render on the very
+' first `pnpm docs:plantuml` - plantuml-generate-svg.mjs fails loudly on an
+' empty docs/plantuml/ directory, and an empty first run would look broken
+' rather than merely unconfigured.
+'
+' Delete this file (or rename it) once a real diagram exists. It documents
+' nothing about any real system - it is scaffolding, not a reference.
+'
+' PlantUML syntax: https://plantuml.com/sequence-diagram
+
+@startuml
+title Example: a request crossing one boundary
+
+actor Caller
+participant "Your library" as Lib
+database Store
+
+Caller -> Lib : request(id, params)
+Lib -> Store : read(id)
+Store --> Lib : value
+Lib --> Caller : result
+
+note right of Lib
+  Replace this file with a real
+  diagram, then delete it.
+end note
+
+@enduml

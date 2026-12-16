@@ -1,0 +1,68 @@
+#& Release - a semver tag: validate the tagged commit, package it, publish the release.
+#
+# Release flow: bump `version` in .claude-plugin/plugin.json, merge, then push a semver tag (v1.2.3 or 1.2.3) on that commit.
+# The tag must equal the manifest version.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"         # v1.2.3
+      - "[0-9]+.[0-9]+.[0-9]+"          # 1.2.3
+
+permissions:
+  contents: read                        # what every job gets; the release job alone asks for more
+
+env:
+  PLUGIN_NAME: code-standards                       # plugin and marketplace name
+  ZIP: code-standards-${{ github.ref_name }}.zip    # the installable asset, named for the tag
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml    # the checks a pull request gets
+    with:
+      tag: ${{ github.ref_name }}             # hold the manifest version to the tag
+
+  package:
+    needs: validate                           # a release must not ship broken
+    runs-on: ubuntu-24.04                     # pinned runner image, never ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7             # the tagged commit
+        with:
+          persist-credentials: false          # no step pushes, so no token stays in the clone
+      - name: Zip the installable plugin
+        run: ci/scripts/package_plugin.sh "$ZIP"    # everything an install needs, without the CI scaffolding
+      - uses: actions/upload-artifact@v7      # hand the zip to the release job
+        with:
+          name: plugin-zip                    # name the release job asks for
+          path: ${{ env.ZIP }}                # the zip just built
+          if-no-files-found: error            # a missing zip fails here, not in the release job
+          #? The release keeps the zip for good; the artifact only carries it between the jobs and covers a re-run.
+          retention-days: 7                   # days before the artifact expires
+
+  release:
+    needs: package                            # publish the zip the package job built
+    runs-on: ubuntu-24.04                     # pinned runner image, never ubuntu-latest
+    permissions:
+      contents: write                         # create the release and upload its asset
+    steps:
+      - uses: actions/checkout@v7             # the tagged commit
+        with:
+          #? The notes list the commits since the previous tag, so the clone needs every tag and the history between them.
+          fetch-depth: 0                      # full history
+          persist-credentials: false          # no step pushes, so no token stays in the clone
+      - uses: actions/download-artifact@v8    # the zip from the package job
+        with:
+          name: plugin-zip                    # lands in the workspace root
+      - name: Write the release notes
+        run: ci/scripts/release_notes.sh "$GITHUB_REF_NAME"    # install steps plus the commits since the previous tag
+      - name: Create the release
+        run: ci/scripts/create_release.sh "$GITHUB_REF_NAME" "$ZIP"    # publish the release with the zip attached
+        env:
+          GH_TOKEN: ${{ github.token }}       # the GitHub CLI authenticates with the job token
+          GH_REPO: ${{ github.repository }}   # tell the CLI which repository, so it needs no git remote
+
+#? Optional: restrict releases to tags whose commit is on the default branch.
+#? A tag filter cannot express that, so check ancestry at the top of create_release.sh:
+#?   git merge-base --is-ancestor "$GITHUB_SHA" "origin/<default branch>" || exit 1

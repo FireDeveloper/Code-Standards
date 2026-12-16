@@ -1,0 +1,8 @@
+#& Docs site project
+#? Local to this directory since docs/ is a self-contained Node project:
+#? its own package.json, its own installed dependencies, its own build output.
+node_modules/
+public/
+dist/
+site/
+.pnpm-store/

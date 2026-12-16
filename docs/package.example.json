@@ -1,0 +1,27 @@
+{
+  "name": "<project>-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Documentation site for <PROJECT>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "docs:dev": "docmd dev",
+    "docs:build": "docmd build",
+    "docs:validate": "docmd validate",
+    "docs:waves": "node tools/wavedrom-render.mjs",
+    "docs:plantuml": "node tools/plantuml-generate-svg.mjs",
+    "docs:plantuml:check": "node tools/plantuml-generate-svg.mjs --check",
+    "docs:bytefield": "node tools/bytefield-generate-svg.mjs",
+    "docs:bytefield:check": "node tools/bytefield-generate-svg.mjs --check",
+    "docs:check": "node tools/checkdocs.mjs"
+  },
+  "devDependencies": {
+    "@docmd/core": "0.9.2",
+    "wavedrom": "^3.6.2"
+  },
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

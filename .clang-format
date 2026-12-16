@@ -1,0 +1,496 @@
+---
+# Version clang-format 22.0.0
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+
+Language: Cpp
+BasedOnStyle: ""
+
+AccessModifierOffset: -2 # V 3.3
+
+# AlignAfterOpenBracket: Align # V 3.8
+AlignAfterOpenBracket: true # V 22
+
+AlignArrayOfStructures: Right # V 13
+
+AlignConsecutiveAssignments: # V 3.8
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveBitFields: # V 11
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveDeclarations: # V 3.8
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveMacros: # V 9
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveShortCaseStatements: # V 17
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCaseColons: true
+
+AlignConsecutiveTableGenBreakingDAGArgColons: # V 19
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveTableGenCondOperatorColons: # V 19
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveTableGenDefinitionColons: # V 19
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: true
+  AlignCompound: true
+  PadOperators: true
+
+AlignEscapedNewlines: Left # V 5
+AlignOperands: Align # V 3.5
+AlignTrailingComments: # V 3.7
+  Kind: Always
+  OverEmptyLines: 2
+
+AllowAllArgumentsOnNextLine: true # V 9 Matters only while BinPackArguments is false.
+
+# AllowAllConstructorInitializersOnNextLine: true # V 9 Deprecated
+
+AllowAllParametersOfDeclarationOnNextLine: true # V 3.3 Matters only while BinPackParameters is OnePerLine.
+
+AllowBreakBeforeNoexceptSpecifier: Never # V 18
+
+AllowBreakBeforeQtProperty: true # V 22
+
+AllowShortBlocksOnASingleLine: Empty # V 3.5
+
+AllowShortCaseExpressionOnASingleLine: true # V 19
+
+AllowShortCaseLabelsOnASingleLine: false # V 3.6
+
+AllowShortCompoundRequirementOnASingleLine: true # V 18
+
+AllowShortEnumsOnASingleLine: true # V 11
+
+AllowShortFunctionsOnASingleLine: None # V 3.5
+
+AllowShortIfStatementsOnASingleLine: Never # V 3.3
+
+AllowShortLambdasOnASingleLine: All # V 9
+
+AllowShortLoopsOnASingleLine: false # V 3.7
+
+AllowShortNamespacesOnASingleLine: true # V 20
+
+# AlwaysBreakAfterDefinitionReturnType: None # V 3.7 Deprecated
+
+AlwaysBreakAfterReturnType: None # V 3.8
+
+AlwaysBreakBeforeMultilineStrings: false # V 3.4
+
+AlwaysBreakTemplateDeclarations: Yes # V 3.4
+
+AttributeMacros: # V 12
+  - __attribute__((__packed__))
+
+BinPackArguments: true # V 3.7
+
+BinPackLongBracedList: false # V 21
+
+BinPackParameters: true # V 3.7
+
+BitFieldColonSpacing: Both # V 12
+
+BraceWrapping: # V 3.8
+  AfterCaseLabel: false
+  AfterClass: false
+  AfterControlStatement: Never
+  AfterEnum: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterObjCDeclaration: false
+  AfterStruct: false
+  AfterUnion: false
+  AfterExternBlock: false
+  BeforeCatch: false
+  BeforeElse: false
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  IndentBraces: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+
+BracedInitializerIndentWidth: 2 # V 17
+
+BreakAdjacentStringLiterals: true # V 18
+
+BreakAfterAttributes: Leave # V 16
+
+BreakAfterJavaFieldAnnotations: false # V 3.8
+
+BreakAfterOpenBracketBracedList: false # V 22
+
+BreakAfterOpenBracketFunction: false # V 22
+
+BreakAfterOpenBracketIf: false # V 22
+
+BreakAfterOpenBracketLoop: false # V 22
+
+BreakAfterOpenBracketSwitch: false # V 22
+
+BreakAfterReturnType: Automatic # V 19
+
+BreakArrays: false # V 16  Note: This is currently only for formatting JSON.
+
+BreakBeforeBinaryOperators: NonAssignment # V 3.8
+
+BreakBeforeBraces: Custom # V 3.7 Configure each individual brace in BraceWrapping.
+
+BreakBeforeCloseBracketBracedList: true # V 22
+
+BreakBeforeCloseBracketFunction: true # V 22
+
+BreakBeforeCloseBracketIf: true # V 22
+
+BreakBeforeCloseBracketLoop: true # V 22
+
+BreakBeforeCloseBracketSwitch: true # V 22
+
+BreakBeforeConceptDeclarations: true # V 12
+
+BreakBeforeInlineASMColon: Always # V 16
+
+BreakBeforeTemplateCloser: true # V 21
+
+BreakBeforeTernaryOperators: true # V 3.7
+
+BreakBinaryOperations: Never # V 20
+
+BreakConstructorInitializers: AfterColon # V 5
+
+BreakFunctionDefinitionParameters: false # V 19
+
+BreakInheritanceList: AfterColon # V 7
+
+BreakStringLiterals: false # V 3.9
+
+BreakTemplateDeclarations: No # V 19
+
+ColumnLimit: 0 # V 3.7
+
+CommentPragmas: "^ IWYU pragma:" # V 3.7
+
+CompactNamespaces: false # V 5
+
+# ConstructorInitializerAllOnOneLineOrOnePerLine: false # V 3.7 Deprecated See CurrentLine of PackConstructorInitializers.
+
+ConstructorInitializerIndentWidth: 4 # V 3.7
+
+ContinuationIndentWidth: 4 # V 3.7
+
+Cpp11BracedListStyle: true # V 3.4
+
+#  DeriveLineEnding: true # V 3.4 Deprecated See DeriveLF and DeriveCRLF of LineEnding.
+
+DerivePointerAlignment: false # V 3.7
+
+DisableFormat: false # V 3.7
+
+EmptyLineAfterAccessModifier: Never # V 13
+
+EmptyLineBeforeAccessModifier: LogicalBlock # V 12
+
+EnumTrailingComma: Insert # V 21
+
+# ExperimentalAutoDetectBinPacking: false # V 3.7 This is an experimental flag, that might go away or be renamed. Do not use this in config files, etc. Use at your own risk.
+
+FixNamespaceComments: true # V 5
+
+ForEachMacros: # V 3.7
+  - foreach
+  - Q_FOREACH
+  - BOOST_FOREACH
+
+IfMacros: # V 13
+  - IF
+
+IncludeBlocks: Preserve # V 6
+
+IncludeCategories: # V 3.8
+  - Regex: "^<(.*)>"
+    Priority: 0
+  - Regex: '^"(.*)"'
+    Priority: 1
+  - Regex: "(.*)"
+    Priority: 2
+
+IncludeIsMainRegex: "(_test)?$" # V 3.9
+
+IncludeIsMainSourceRegex: "" # V 10
+
+IndentAccessModifiers: false # V 13
+
+IndentCaseBlocks: true # V 11
+
+IndentCaseLabels: true # V 3.3
+
+IndentExportBlock: true # V 20
+
+IndentExternBlock: AfterExternBlock # V 11 Compatible with AfterExternBlock's indenting
+
+IndentGotoLabels: true # V 10
+
+IndentPPDirectives: BeforeHash # V 6
+
+IndentRequiresClause: true # V 15
+
+IndentWidth: 4 # V 3.7
+
+IndentWrappedFunctionNames: false # V 3.7
+
+InsertBraces: true # V 15 Control statements must have curly brackets
+
+InsertNewlineAtEOF: false # V 16
+
+InsertTrailingCommas: None # V 11
+
+IntegerLiteralSeparator: # V 16 C doesn't support '
+  Binary: -1
+  Decimal: -1
+  Hex: -1
+
+# JavaImportGroups: # V 8
+JavaScriptQuotes: Double # V 3.9
+JavaScriptWrapImports: true # V 3.9
+
+KeepEmptyLines: # V 19
+  AtEndOfFile: false
+  AtStartOfBlock: false
+  AtStartOfFile: false
+
+KeepEmptyLinesAtEOF: true # V 17
+
+KeepEmptyLinesAtTheStartOfBlocks: true # V 3.7
+
+KeepFormFeed: true # V 20
+
+LambdaBodyIndentation: Signature # V 13
+
+LineEnding: DeriveLF # V 16 Keeps the file's own endings; forcing LF on a formatted range would leave a CRLF file mixed.
+
+MacroBlockBegin: "" # V 3.7
+MacroBlockEnd: "" # V 3.7
+
+# Macros: # V 17 List of macros
+
+# MacrosSkippedByRemoveParentheses: # V 21 List of macros that should be skipped by the remove parentheses option
+
+MainIncludeChar: Any # V 19
+
+MaxEmptyLinesToKeep: 1 # V 3.7
+
+NamespaceIndentation: All # V 3.7
+
+# NamespaceMacros: # V 9 List of namespace macros
+
+NumericLiteralCase: # V 22
+  ExponentLetter: Lower
+  HexDigit: Upper
+  Prefix: Lower
+  Suffix: Upper
+
+# Objective C Format Rules
+ObjCBinPackProtocolList: Auto # V 7
+ObjCBlockIndentWidth: 2 # V 3.7
+ObjCBreakBeforeNestedBlockParam: true # V 11
+# ObjCPropertyAttributeOrder: # V 18 List of property attribute order
+ObjCSpaceAfterProperty: false # V 3.7
+ObjCSpaceBeforeProtocolList: true # V 3.7
+
+OneLineFormatOffRegex: "// NOLINT" # V 21
+
+PPIndentWidth: -1 # V 13
+
+PackConstructorInitializers: BinPack # V 14
+
+# Penalties
+PenaltyBreakAssignment: 2 # V 5
+PenaltyBreakBeforeFirstCallParameter: 19 # V 3.7
+PenaltyBreakBeforeMemberAccess: 1000000 # V 20
+PenaltyBreakComment: 300 # V 3.7
+PenaltyBreakFirstLessLess: 120 # V 3.7
+PenaltyBreakOpenParenthesis: 0 # V 14
+PenaltyBreakString: 1000 # V 3.7
+PenaltyBreakTemplateDeclaration: 10 # V 7
+PenaltyExcessCharacter: 1000000 # V 3.7
+PenaltyIndentedWhitespace: 0 # V 12
+PenaltyReturnTypeOnItsOwnLine: 60 # V 3.7
+
+PointerAlignment: Left # V 3.7
+
+QualifierAlignment: Custom # V 14 (was Left; Custom is required for QualifierOrder below)
+
+#? Storage-class specifiers (static) must come FIRST: C requires them at the
+#? beginning of a declaration, and gcc -Werror=old-style-declaration rejects
+#? "const static".
+QualifierOrder: # V 14
+  - static
+  - friend
+  - inline
+  - constexpr
+  - const
+  - volatile
+  - restrict
+  - type
+
+# RawStringFormats: # V 6
+
+ReferenceAlignment: Pointer # V 13
+
+ReflowComments: true # V 3.8
+
+RemoveBracesLLVM: false # V 14 Warning This option will be renamed and expanded to support other styles.
+
+RemoveEmptyLinesInUnwrappedLines: true # V 20
+
+RemoveParentheses: Leave # V 17
+
+RemoveSemicolon: false # V 16
+
+RequiresClausePosition: WithPreceding # V 15
+
+RequiresExpressionIndentation: OuterScope # V 16
+
+SeparateDefinitionBlocks: Always # V 14
+
+ShortNamespaceLines: 1 # V 13
+
+SortIncludes: false # V 3.8 It can cause issues with FreeRTOS includes
+
+SortJavaStaticImport: Before # V 12
+
+SortUsingDeclarations: Lexicographic # V 5
+
+# Spaces
+SpaceAfterCStyleCast: false # V 3.5
+SpaceAfterLogicalNot: false # V 9
+SpaceAfterOperatorKeyword: true # V 21
+SpaceAfterTemplateKeyword: true # V 4
+SpaceAroundPointerQualifiers: Default # V 12
+SpaceBeforeAssignmentOperators: true # V 3.7
+SpaceBeforeCaseColon: false # V 12
+SpaceBeforeCpp11BracedList: false # V 7
+SpaceBeforeCtorInitializerColon: true # V 7
+SpaceBeforeInheritanceColon: true # V 7
+SpaceBeforeJsonColon: true # V 17
+SpaceBeforeParens: ControlStatements # V 3.5
+
+SpaceBeforeParensOptions: # V 14
+  AfterControlStatements: true
+  AfterForeachMacros: true
+  AfterFunctionDefinitionName: false
+  AfterFunctionDeclarationName: false
+  AfterIfMacros: true
+  AfterOverloadedOperator: false
+  AfterPlacementOperator: false
+  AfterRequiresInClause: true
+  AfterRequiresInExpression: false
+  BeforeNonEmptyParentheses: false
+
+SpaceBeforeRangeBasedForLoopColon: true # V 7
+
+SpaceBeforeSquareBrackets: false # V 10
+
+SpaceInEmptyBlock: false # V 10
+
+SpaceInEmptyBraces: Never # V 22
+
+# SpaceInEmptyParentheses: false # V 3.7 Deprecated. See InEmptyParentheses of SpacesInParensOptions.
+
+SpacesBeforeTrailingComments: 2 # V 3.7
+
+SpacesInAngles: Never # V 3.4
+
+# SpacesInCStyleCastParentheses: false # V 3.7 Deprecated. See InCStyleCasts of SpacesInParensOptions.
+
+# SpacesInConditionalStatement: false # V 10 Deprecated. See InConditionalStatements of SpacesInParensOptions.
+
+SpacesInContainerLiterals: true # V 3.7
+
+SpacesInLineCommentPrefix: # V 13
+  Minimum: 1
+  Maximum: -1
+
+SpacesInParens: Custom # V 17
+SpacesInParensOptions: # V 17
+  InConditionalStatements: false
+  InCStyleCasts: false
+  InEmptyParentheses: false
+  Other: false
+
+# SpacesInParentheses: false # V 3.7 Deprecated. Use SpacesInParensOptions
+
+SpacesInSquareBrackets: false # V 3.7
+
+Standard: Latest # V 3.7
+
+StatementAttributeLikeMacros: # V 12
+  - Q_EMIT
+
+StatementMacros: # V 8
+  - Q_UNUSED
+  - QT_REQUIRE_VERSION
+
+TabWidth: 4 # V 3.7
+
+TableGenBreakInsideDAGArg: DontBreak # V 19
+
+# Works only when TableGenBreakInsideDAGArg is not DontBreak
+# TableGenBreakingDAGArgOperators: [ins, outs] # V 19
+
+# TemplateNames: # V 20 List of non-keyword identifiers that should be interpreted as template names.
+
+# TypeNames: # V 17 List of non-keyword identifiers that should be interpreted as type names.
+
+# TypenameMacros: # V 9 A list of macros that should be interpreted as type declarations instead of as function calls.
+
+# UseCRLF: false # V 10 Deprecated. See LF and CRLF of LineEnding.
+
+UseTab: Never # V 3.7
+
+# VariableTemplates: # V 20 List of non-keyword identifiers that should be interpreted as variable templates.
+
+VerilogBreakBetweenInstancePorts: false # V 17
+
+WhitespaceSensitiveMacros: # V 11
+  - STRINGIZE
+  - PP_STRINGIZE
+  - BOOST_PP_STRINGIZE
+  - NS_SWIFT_NAME
+  - CF_SWIFT_NAME
+
+WrapNamespaceBodyWithEmptyLines: Never # V 20
+
+---

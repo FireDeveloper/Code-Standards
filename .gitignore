@@ -1,0 +1,3 @@
+# Local CI/packaging artifacts
+*.zip
+release_notes.md

@@ -1,0 +1,21 @@
+; Starter diagram, so a fresh docs site has something to render on the very first
+; `pnpm docs:bytefield` - bytefield-generate-svg.mjs fails loudly on an empty
+; docs/bytefield/ directory, and an empty first run would look broken rather than
+; merely unconfigured.
+;
+; Delete this file (or rename it) once a real diagram exists. It documents nothing
+; about any real format - it is scaffolding, not a reference.
+;
+; bytefield-svg syntax: https://github.com/Deep-Symmetry/bytefield-svg
+
+(defattrs :plain {:font-family "sans-serif" :font-size 12})
+
+(def row-height 34)
+(def boxes-per-row 8)
+
+(draw-column-headers)
+(draw-box "header" {:span 2})
+(draw-box "length" {:span 2})
+(draw-box "payload" {:span 4})
+(draw-gap "body")
+(draw-box "crc" {:span 2})

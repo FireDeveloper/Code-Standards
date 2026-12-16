@@ -1,0 +1,223 @@
+/*& Docs site readability
+ *? The default docmd theme is tuned for short pages of prose. A hardware or
+ *? protocol specification is usually the opposite: long normative paragraphs
+ *? and reference tables with a hundred-plus rows that a reader scans by
+ *? identifier rather than reads. These rules adjust for that, and nothing
+ *? here changes colour or branding - they are all about density and hierarchy,
+ *? so they apply unchanged regardless of what the docs are about.
+ *?
+ *? Prose is not capped narrower than the column it sits in: paragraphs, code,
+ *? tables and diagrams all fill the content width, so every block on a page
+ *? starts and ends on the same two vertical lines.
+ */
+
+/*? Markdown wraps a lone image in a paragraph. Centring it keeps a diagram
+ *? narrower than the column balanced rather than hugging the left edge.
+ */
+.main-content > p:has(> img) {
+    text-align: center;
+}
+
+.main-content > p > img {
+    max-width: 100%;
+    height: auto;
+}
+
+/*? Slightly more leading than the theme default. Dense technical prose with
+ *? inline code in it needs the extra room to stay legible.
+ */
+.main-content > p,
+.main-content > ul,
+.main-content > ol {
+    line-height: 1.7;
+}
+
+/*& Room for the reference tables */
+/*? The content column is capped at 1200px, which a four-column requirement
+ *? table has to squeeze into. Past a wide viewport there is no reason to leave
+ *? 1300px of screen empty while the table wraps its identifiers.
+ */
+@media (min-width: 1560px) {
+    .content-area {
+        max-width: 1460px;
+    }
+}
+
+/*& Table density */
+/*! An identifier that wraps mid-token is unscannable: "F-01" became "F-" / "01".
+ *? The Id column was 54px wide with 32px of that spent on padding, leaving 22px
+ *? for text that needs 36px. Tightening the cells gives the narrow columns their
+ *? content back, and costs nothing in the wide ones.
+ */
+.main-content td,
+.main-content th {
+    padding: 0.5rem 0.75rem;
+}
+
+.main-content table {
+    font-size: 0.9375rem;
+}
+
+/*? Any identifier set as code is a single token by definition, so it should
+ *? never break. This is what keeps `0x11`, `DIN.COUNT` and `CRC-16/CCITT-FALSE`
+ *? on one line without imposing nowrap on columns that hold real sentences.
+ */
+.main-content td code,
+.main-content th code {
+    white-space: nowrap;
+}
+
+/*! A band mixed from a theme variable only works in the theme it was picked in.
+ *? Banded rows. Reading across a 125-row table without them means tracking a
+ *? single line of text across four columns by eye alone. Mixing from currentColor
+ *? instead of --sidebar-bg makes the band darken on a light background and lighten
+ *? on a dark one; the variable resolved to #fafafa over white in light mode, a
+ *? measured contrast ratio of 1.000 against the unbanded rows - no band at all.
+ */
+.main-content tbody tr:nth-child(even) td {
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/*? The hover band has to outrank the zebra band or every other row stops
+ *? responding to the pointer.
+ */
+.main-content tbody tr:hover td {
+    background-color: var(--sidebar-link-active-bg);
+}
+
+/*& Headings */
+/*? The chapters are numbered, so the heading level is already visible in the
+ *? text. What the default sizing lacks is separation between a new section and
+ *? the paragraph that ended above it.
+ */
+.main-content h2 {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+/*? One page draws its own rule before a heading. Two lines stacked read as a
+ *? mistake, so the explicit rule wins and the automatic one steps aside.
+ */
+.main-content hr + h2 {
+    border-top: none;
+    padding-top: 0;
+}
+
+.main-content h3 {
+    margin-top: 2.25rem;
+}
+
+/*& Mermaid */
+/*! The cap is an inline style on the element, so only !important reaches it.
+ *? docmd's mermaid init writes `max-height: 420px` onto the generated <svg>. A
+ *? `flowchart TB` is portrait, so that cap is what binds: the drawing scales down to
+ *? about 290px wide and floats in the middle of a 1128px column, which reads as a
+ *? broken theme rather than as a height limit. Releasing it lets the diagram take
+ *? the width it was drawn for.
+ */
+.main-content .mermaid svg {
+    max-height: none !important;
+    width: 100%;
+    height: auto;
+}
+
+/*& Diagram viewer */
+/*! A class named after a feature the project may not enable is a latent breakage.
+ *? diagram-viewer.js wraps a committed SVG so it can be panned and zoomed. It first
+ *? borrowed docmd's `.mermaid-wrapper` rules, which happen to live in the core theme
+ *? rather than the mermaid plugin - so they survive today even with mermaid off. That
+ *? is luck, not a contract: the day those rules move into the plugin's own stylesheet,
+ *? the controls lose their positioning and sit unstyled in the page. These are the
+ *? viewer's own, so it depends on nothing it does not ship.
+ */
+.docmd-diagram-viewer {
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+}
+
+/*? Driven by the script, not by :active. A press is not yet a drag - the viewer waits
+ *? for 3px of movement before it pans - and :active fires on the press, so the hand
+ *? closed on every click that was never going to drag. It also propagates from a
+ *? child, so pressing a zoom button closed the hand behind it.
+ */
+.docmd-diagram-viewer.is-dragging {
+    cursor: grabbing;
+}
+
+/*! A control that can be selected steals the gesture meant to press it.
+ *? A second click lands before the first has finished, so the browser starts a
+ *? selection of whatever the button sits on: the image underneath in fullscreen, or a
+ *? word of mermaid label text. The controls only - putting this on the viewer would
+ *? take the diagram with it, and a mermaid label is worth being able to copy.
+ */
+.docmd-diagram-controls {
+    user-select: none;
+    -webkit-user-select: none;
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.docmd-diagram-viewer:hover .docmd-diagram-controls,
+.docmd-diagram-viewer.is-fullscreen .docmd-diagram-controls {
+    opacity: 1;
+}
+
+/*? A hover-only control is unreachable on a touch screen, where there is no hover to
+ *? give. Showing them permanently there costs a reader with a mouse nothing.
+ */
+@media (hover: none) {
+    .docmd-diagram-controls {
+        opacity: 1;
+    }
+}
+
+.docmd-diagram-viewer.is-fullscreen {
+    background-color: var(--bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: none;
+}
+
+/*& Diagrams and byte layouts */
+/*? Every frame diagram in this specification is drawn with box characters in a
+ *? code fence and is meaningless if it wraps or is scaled unevenly. A comment is
+ *? one line per sentence and never hand-wrapped, so a quoted block can be far
+ *? wider than the column: it scrolls inside its own box rather than widening the
+ *? page, which is the only way both stay readable.
+ */
+.main-content pre {
+    line-height: 1.5;
+    overflow-x: auto;
+}
+
+/*& Print */
+/*? The conformance list is the one page people take away from the screen.
+ *? Backgrounds are dropped and rows are kept off page breaks.
+ */
+@media print {
+    .sidebar,
+    .toc,
+    .docmd-header,
+    .menubar {
+        display: none !important;
+    }
+
+    .main-content tbody tr {
+        break-inside: avoid;
+    }
+
+    .main-content tbody tr:nth-child(even) td {
+        background: none;
+    }
+}
