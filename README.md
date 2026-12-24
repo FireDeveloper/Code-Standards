@@ -123,6 +123,8 @@ Then approve the hooks again in `/hooks`: an update changes the plugin's files, 
 2. Ask the agent to edit a C file that has a `.clang-format` above it. The file is formatted, and a label such as `// done` draws a `[code-standards]` finding.
 3. Give a function a `@param` that names no parameter and end the turn. The turn is blocked once with that finding.
 
+If every hook fails with `require is not defined in ES module scope`, the installed copy is older than 0.26.1 and a folder above it holds a `package.json` with `"type": "module"`. Update the plugin.
+
 If a hook does not fire, open `/hooks`: in Claude Code confirm it is registered (after `/reload-plugins`), in Codex confirm it is approved. A Codex edit that reports "The pre-edit hook did not run" means the PreToolUse hook is still waiting for approval.
 
 ## Measuring the result
@@ -171,6 +173,7 @@ It validates (manifests parse, scripts compile, tests pass, generated files are 
 .claude-plugin/            # plugin manifest and marketplace listing, read by Claude Code and by Codex
 .github/workflows/         # one workflow per pipeline concern
 ci/scripts/                # the shell those jobs run
+package.json               # marks the scripts as CommonJS, whatever folder the plugin is installed under
 bin/                       # pinned clang-format binaries
 docs/                      # the canonical docs-site bundle projects copy
 hooks/

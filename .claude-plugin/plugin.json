@@ -1,7 +1,7 @@
 {
   "name": "code-standards",
   "description": "Always-on, language-agnostic rules for how to write and document code.",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "author": {
     "name": "Stefanos Tselepis"
   },

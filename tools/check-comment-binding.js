@@ -91,13 +91,14 @@ function skipLiteral(text, start) {
 // Doc-blocks: /** ... */ with their line span and raw text.
 function findDocBlocks(text) {
   const blocks = [];
+  const lineAt = lineIndex(text);
   let i = 0;
   while ((i = text.indexOf("/**", i)) !== -1) {
     const close = text.indexOf("*/", i + 3);
     if (close === -1) break;
     blocks.push({
-      start: lineOf(text, i),
-      end: lineOf(text, close),
+      start: lineAt(i),
+      end: lineAt(close),
       endOffset: close + 2,
       text: text.slice(i + 3, close),
     });
@@ -106,12 +107,21 @@ function findDocBlocks(text) {
   return blocks;
 }
 
-function lineOf(text, offset) {
-  let line = 1;
-  for (let i = 0; i < offset; i++) {
-    if (text[i] === "\n") line++;
-  }
-  return line;
+// Line lookup for one text: returns a function that turns an offset into its 1-based line.
+//? Counting newlines from the top for every doc-block is quadratic: on a file of a few megabytes the Stop hook ran past its timeout.
+function lineIndex(text) {
+  const starts = [0]; // offset at which each line starts
+  for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  return (offset) => {
+    let low = 0;
+    let high = starts.length - 1;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (starts[mid] <= offset) low = mid;
+      else high = mid - 1;
+    }
+    return low + 1;
+  };
 }
 
 // Every identifier in a piece of comment-free code.
@@ -123,12 +133,13 @@ function identifiers(code) {
 
 // Read the declaration that follows a doc-block.
 // Returns null when there is nothing there, or when the construct is not confidently a function.
-function declarationAfter(code, offset) {
+//   lineAt - line lookup of `code`, from lineIndex()
+function declarationAfter(code, offset, lineAt) {
   let i = offset;
   //- Skip whitespace; anything else starts the declaration
   while (i < code.length && /\s/.test(code[i])) i++;
   if (i >= code.length) return null;
-  const startLine = lineOf(code, i);
+  const startLine = lineAt(i);
 
   //- Collect up to the terminator that ends a declaration or opens a body
   let decl = "";
@@ -146,7 +157,7 @@ function declarationAfter(code, offset) {
   }
   const terminator = decl.slice(-1);
   if (terminator !== "{" && terminator !== ";") return null;
-  return { text: decl, startLine, endLine: lineOf(code, i), bodyStart: i, isDefinition: terminator === "{" };
+  return { text: decl, startLine, endLine: lineAt(i), bodyStart: i, isDefinition: terminator === "{" };
 }
 
 // Words in front of a return type that say how a function is stored or bound, not what it returns.
@@ -198,16 +209,17 @@ function parseFunction(decl) {
 }
 
 // Body text of a definition, from the opening brace.
-function bodyOf(code, braceOffset) {
+//   lineAt - line lookup of `code`, from lineIndex()
+function bodyOf(code, braceOffset, lineAt) {
   let depth = 0;
   for (let i = braceOffset; i < code.length; i++) {
     if (code[i] === "{") depth++;
     else if (code[i] === "}") {
       depth--;
-      if (depth === 0) return { text: code.slice(braceOffset, i + 1), endLine: lineOf(code, i) };
+      if (depth === 0) return { text: code.slice(braceOffset, i + 1), endLine: lineAt(i) };
     }
   }
-  return { text: code.slice(braceOffset), endLine: lineOf(code, code.length - 1) };
+  return { text: code.slice(braceOffset), endLine: lineAt(code.length - 1) };
 }
 
 const headerCode = new Map(); // header path -> its comment-free code, or null when there is no such file
@@ -262,6 +274,7 @@ const RETURNS_COMPUTED = /\breturn\s+(?!(?:[A-Za-z_]\w*::)*[A-Z][A-Z0-9_]*\s*;|t
 function checkDocBlocks(file, text, root) {
   const findings = [];
   const { code } = scan(text);
+  const lineAt = lineIndex(code);
   const isHeader = HEADER_EXTS.includes(path.extname(file).toLowerCase());
   const shown = root ? displayPath(file, root) : file;
 
@@ -274,7 +287,7 @@ function checkDocBlocks(file, text, root) {
     if (!editable(block.start)) continue;
     const doc = parseDoxygen(block.text);
     if (doc.hasFile) continue;                       // file banner, not a function
-    const decl = declarationAfter(code, block.endOffset);
+    const decl = declarationAfter(code, block.endOffset, lineAt);
     if (!decl) continue;
     const fn = parseFunction(decl.text);
     if (!fn) continue;                               // not confidently a function - stay silent
@@ -282,7 +295,7 @@ function checkDocBlocks(file, text, root) {
     const documented = doc.params.length > 0 || doc.hasReturn || doc.retvals.length > 0;
     const isStatic = /(^|[^A-Za-z0-9_])static[^A-Za-z0-9_]/.test(decl.text);
     //! Only a definition has a body, so the @retval check below cannot run on a prototype.
-    const body = decl.isDefinition ? bodyOf(code, decl.bodyStart) : null;
+    const body = decl.isDefinition ? bodyOf(code, decl.bodyStart, lineAt) : null;
     const range = [block.start, body ? body.endLine : decl.endLine];
     const add = (message, span) => findings.push({ file: shown, line: block.start, message, range: span || range });
 

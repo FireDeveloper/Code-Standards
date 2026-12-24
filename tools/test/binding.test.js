@@ -122,6 +122,16 @@ test("runTurn reports a comment that names a symbol the turn removed, and nothin
   assert.strictEqual(findings[0].file + ":" + findings[0].line, "app.c:1");  // reported where the comment is
 });
 
+test("runTurn finishes a file of a few megabytes well inside the Stop hook's timeout", () => {
+  const unit = (i) => "/**\n * @brief Handle step " + i + ".\n * @param value Input value.\n * @return Result code.\n */\nint step_" + i + "(int value) {\n    int scaled = value * " + i + ";\n    return scaled + " + i + ";\n}\n\n";  // one documented function
+  const text = Array.from({ length: 8000 }, (_, i) => unit(i)).join("") + "/**\n * @brief Last one.\n * @param gone Old name.\n */\nvoid last(int now) {\n}\n";  // clean functions, then one stale doc-block at the very end
+  const dir = makeProject({ "big.c": text });  // the turn created the file
+  const start = Date.now();  // wall clock, as the harness counts it
+  const findings = runTurn([{ file: path.join(dir, "big.c"), original: null }], dir);  // check the turn
+  assert.ok(Date.now() - start < 10000, "half the 20 s the hook list allows");  // a check that is quadratic in the file size takes minutes here
+  assert.strictEqual(findings[0].line, 80001);  // the line number is still exact at the far end
+});
+
 test("formatFindings fits a long list into the limits and counts what it left out", () => {
   const findings = Array.from({ length: 500 }, (_, i) => ({ file: "src/module_" + i + ".c", line: i, message: "`fn` parameter value has no @param" }));  // far more than fits
   const out = formatFindings(findings, { maxChars: 1800, maxLines: 18 });  // the room a block reason has

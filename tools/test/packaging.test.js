@@ -7,7 +7,8 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { REPO } = require("./helpers.js");
+const { spawnSync } = require("child_process");
+const { REPO, makeProject, newSession } = require("./helpers.js");
 
 /** Hook events that both Claude Code and Codex fire. */
 const SHARED_EVENTS = ["SessionStart", "SubagentStart", "PreToolUse", "PostToolUse", "Stop"];
@@ -35,6 +36,20 @@ test("hook list: every entry is a command both harnesses run, and its script exi
       assert.ok(script, hook.command + " starts a script under hooks/, with its path quoted");  // an install folder with a space in its path must not split the command
       assert.ok(fs.existsSync(path.join(REPO, "hooks", script[1])), script[1] + " exists");  // a renamed script must not leave a dead entry
     }
+  }
+});
+
+test("hook list: every hook starts when a folder above the install is an ES module package", () => {
+  const above = makeProject({ "package.json": '{ "type": "module" }\n' });  // Node takes the module type from the nearest package.json above a script
+  const install = path.join(above, "plugin");  // where the plugin lands under it
+  for (const part of ["package.json", "hooks", "tools"]) {  // what the hook scripts load
+    fs.cpSync(path.join(REPO, part), path.join(install, part), { recursive: true });  // same layout as an installed copy
+  }
+  const scripts = new Set(Object.values(hookFile().hooks).flat().flatMap((group) => group.hooks).map((hook) => /hooks\/([\w-]+\.js)/.exec(hook.command)[1]));  // each script the hook list starts
+  for (const script of scripts) {  // one start per script
+    const result = spawnSync("node", [path.join(install, "hooks", script)], { input: JSON.stringify({ session_id: newSession(), cwd: above }), encoding: "utf8" });  // started as the harness does
+    assert.strictEqual(result.stderr, "", script + " starts without an error");  // a load error is printed here
+    assert.strictEqual(result.status, 0, script + " exits 0");  // any other code is shown to the user as a failed hook
   }
 });
 
